@@ -97,6 +97,7 @@
 .asset-item .asset-icon.icbc { background: linear-gradient(135deg, #FEE2E2, #FECACA); }
 .asset-item .asset-icon.boc { background: linear-gradient(135deg, #FEE2E2, #FCA5A5); }
 .asset-item .asset-icon.nfjj { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+.asset-item .asset-icon.wanjia { background: linear-gradient(135deg, #CCFBF1, #99F6E4); }
 .asset-item .asset-icon.zfbjj { background: linear-gradient(135deg, #EDE9FE, #DDD6FE); }
 .asset-item .asset-icon.gold { background: linear-gradient(135deg, #FEF3C7, #FBBF24); }
 .asset-item .asset-icon.default { background: var(--primary-soft); }

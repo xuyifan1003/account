@@ -21,8 +21,9 @@ const DEFAULT_ASSETS = [
   { id:'asset-icbc', name:'工商银行', icon:'🏦', iconClass:'icbc', balance:0, sort:2 },
   { id:'asset-boc', name:'中国银行', icon:'🏦', iconClass:'boc', balance:0, sort:3 },
   { id:'asset-nfjj', name:'南方基金', icon:'📈', iconClass:'nfjj', balance:0, sort:4 },
-  { id:'asset-zfbjj', name:'支付宝基金', icon:'📊', iconClass:'zfbjj', balance:0, sort:5 },
-  { id:'asset-gold', name:'黄金', icon:'🥇', iconClass:'gold', balance:0, sort:6 },
+  { id:'asset-wanjia', name:'万家基金', icon:'📈', iconClass:'wanjia', balance:0, sort:5 },
+  { id:'asset-zfbjj', name:'支付宝基金', icon:'📊', iconClass:'zfbjj', balance:0, sort:6 },
+  { id:'asset-gold', name:'黄金', icon:'🥇', iconClass:'gold', balance:0, sort:7 },
 ];
 
 /* ===== Pending Ops (offline delete/update queue) ===== */
@@ -203,6 +204,11 @@ export function initState() {
       // 资产有未同步的本地更新时，以本地为准（离线/早退更新防覆盖）
       const assets = (!pending.assetSync && assetsData.length) ? assetsData.map(mapAssetFromDb)
         : (state && state.assets.length ? state.assets : JSON.parse(JSON.stringify(DEFAULT_ASSETS)));
+      // 新增的默认资产（如后来追加的类别）：服务端缺哪项就补哪项，并上传
+      const missingAssets = assetsData.length
+        ? DEFAULT_ASSETS.filter(d => !assets.some(a => a.id === d.id)).map(d => JSON.parse(JSON.stringify(d)))
+        : [];
+      if (missingAssets.length) assets.push(...missingAssets);
       let snap = snapshots.map(s => ({ id: s.id, total_balance: s.total_balance, date: s.date }));
       if (pending.assetSync && state) {
         // 本地快照按 id 合并覆盖，离线快照不丢
@@ -246,6 +252,8 @@ export function initState() {
 
       if (assetsData.length === 0) {
         api('POST', 'assets', state.assets.map(mapAssetToDb), 'on_conflict=id').catch(() => {});
+      } else if (missingAssets.length) {
+        api('POST', 'assets', missingAssets.map(mapAssetToDb), 'on_conflict=id').catch(() => {});
       }
 
       saveCachedState();
