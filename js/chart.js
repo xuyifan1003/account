@@ -218,8 +218,8 @@ function drawHighlight(ctx, pt, pad, w) {
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  // 金额标签（0.1万 = 精确到千），只显示金额
-  const label = fmtAmount(pt.value);
+  // 日期 + 金额标签（0.1万 = 精确到千）
+  const label = `${shortDate(pt.date)}  ${fmtAmount(pt.value)}`;
   ctx.font = 'bold 11px -apple-system, sans-serif';
   const tw = ctx.measureText(label).width;
   const pillW = tw + 14;
@@ -241,6 +241,11 @@ function drawHighlight(ctx, pt, pad, w) {
 function fmtAmount(v) {
   if (v >= 10000) return (v / 10000).toFixed(1) + '万';   // 0.1万 = 精确到千
   return Math.round(v / 1000) + '千';
+}
+
+function shortDate(dateStr) {
+  const [y, m, d] = dateStr.split('-');
+  return `${y.slice(2)}.${m}.${d}`;
 }
 
 function roundRect(ctx, x, y, w, h, r) {
