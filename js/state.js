@@ -35,10 +35,11 @@ function loadPendingOps() {
     const data = raw ? JSON.parse(raw) : null;
     if (data && Array.isArray(data.deletes) && Array.isArray(data.updates)) {
       data.assetSync = data.assetSync === true;
+      if (!Array.isArray(data.snapDeletes)) data.snapDeletes = [];
       return data;
     }
   } catch (e) { /* ignore */ }
-  return { deletes: [], updates: [], assetSync: false };
+  return { deletes: [], updates: [], snapDeletes: [], assetSync: false };
 }
 
 function savePendingOps(p) {
@@ -51,7 +52,7 @@ export function getSyncStatus() {
   const p = loadPendingOps();
   return {
     online: navigator.onLine,
-    pending: p.deletes.length + p.updates.length + (p.assetSync ? 1 : 0),
+    pending: p.deletes.length + p.updates.length + p.snapDeletes.length + (p.assetSync ? 1 : 0),
     refreshFailed: _lastFetchFailed,
   };
 }
@@ -82,13 +83,13 @@ let _syncing = false;
 export function syncPendingOps() {
   if (_syncing || !navigator.onLine) return;
   const pending = loadPendingOps();
-  if (!pending.deletes.length && !pending.updates.length && !pending.assetSync) return;
+  if (!pending.deletes.length && !pending.updates.length && !pending.snapDeletes.length && !pending.assetSync) return;
 
   const state = getState();
   // 更新队列里已不存在的记录（后来被删了）直接出队
   pending.updates = pending.updates.filter(id => state.records.some(r => r.id === id));
   savePendingOps(pending);
-  if (!pending.deletes.length && !pending.updates.length && !pending.assetSync) return;
+  if (!pending.deletes.length && !pending.updates.length && !pending.snapDeletes.length && !pending.assetSync) return;
 
   _syncing = true;
   const tasks = pending.deletes.map(id =>
@@ -96,6 +97,13 @@ export function syncPendingOps() {
       .then(() => removePending('deletes', id))
       .catch(() => {})
   );
+  pending.snapDeletes.forEach(id => {
+    tasks.push(
+      api('DELETE', 'asset_snapshots', null, `id=eq.${id}`)
+        .then(() => removePending('snapDeletes', id))
+        .catch(() => {})
+    );
+  });
   const updRecords = state.records.filter(r => pending.updates.includes(r.id)).map(normalizeRecord);
   if (updRecords.length) {
     tasks.push(
@@ -120,7 +128,7 @@ export function syncPendingOps() {
     window.dispatchEvent(new Event('money-sync-status'));
     // 同步期间又有新操作入队的话，稍后自动补一轮
     const p = loadPendingOps();
-    if ((p.deletes.length || p.updates.length || p.assetSync) && navigator.onLine) {
+    if ((p.deletes.length || p.updates.length || p.snapDeletes.length || p.assetSync) && navigator.onLine) {
       setTimeout(() => syncPendingOps(), 2000);
     }
   });
@@ -209,7 +217,9 @@ export function initState() {
         ? DEFAULT_ASSETS.filter(d => !assets.some(a => a.id === d.id)).map(d => JSON.parse(JSON.stringify(d)))
         : [];
       if (missingAssets.length) assets.push(...missingAssets);
-      let snap = snapshots.map(s => ({ id: s.id, total_balance: s.total_balance, date: s.date }));
+      let snap = snapshots
+        .filter(s => !pending.snapDeletes.includes(s.id))
+        .map(s => ({ id: s.id, total_balance: s.total_balance, date: s.date }));
       if (pending.assetSync && state) {
         // 本地快照按 id 合并覆盖，离线快照不丢
         const byId = new Map(snap.map(s => [s.id, s]));
@@ -301,6 +311,18 @@ export function saveSnapshot() {
   const total = state.assets.reduce((s, a) => s + (Number(a.balance) || 0), 0);
   const snap = { id: today, total_balance: total, date: today };
 
+  // 距上次资产记录不足 10 天：删掉上一条，只保留本次
+  const todayMs = new Date(today + 'T00:00:00').getTime();
+  const prev = state.snapshots
+    .filter(s => s.id !== today)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (prev && (todayMs - new Date(prev.date + 'T00:00:00').getTime()) / 86400000 < 10) {
+    state.snapshots = state.snapshots.filter(s => s.id !== prev.id);
+    const p = loadPendingOps();
+    if (!p.snapDeletes.includes(prev.id)) p.snapDeletes.push(prev.id);
+    savePendingOps(p);
+  }
+
   const i = state.snapshots.findIndex(s => s.id === today);
   if (i >= 0) {
     state.snapshots[i] = snap;
@@ -310,6 +332,7 @@ export function saveSnapshot() {
 
   saveCachedState();
   api('POST', 'asset_snapshots', snap, 'on_conflict=id').catch(e => console.warn('save snapshot:', e));
+  syncPendingOps();
 }
 
 /* ===== Category Lookup ===== */

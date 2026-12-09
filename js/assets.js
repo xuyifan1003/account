@@ -3,7 +3,6 @@ import { formatMoney, getToday, showToast, shakeElement, haptic } from './utils.
 import { renderAssetChart } from './chart.js';
 
 let editingAssetId = null;
-let assetsVisible = false;
 let assetModalAmount = '0';
 let assetModalHasDecimal = false;
 let assetModalDecimalDigits = 0;
@@ -14,7 +13,7 @@ export function renderAssets() {
   const state = getState();
   const sorted = [...state.assets].sort((a, b) => (Number(b.balance) || 0) - (Number(a.balance) || 0));
   const total = sorted.reduce((s, a) => s + (Number(a.balance) || 0), 0);
-  document.getElementById('total-assets').textContent = assetsVisible ? formatMoney(total) : '••••';
+  document.getElementById('total-assets').textContent = formatMoney(total);
 
   container.innerHTML = sorted.map(a => `
     <div class="asset-item" data-id="${a.id}">
@@ -22,14 +21,13 @@ export function renderAssets() {
       <div class="asset-info">
         <div class="asset-name">${a.name}</div>
       </div>
-      <div class="asset-balance">${assetsVisible ? '¥' + formatMoney(a.balance) : '••••'}<span class="asset-balance-pct">${assetsVisible ? ((total > 0 ? a.balance / total * 100 : 0)).toFixed(1) + '%' : ''}</span></div>
+      <div class="asset-balance">¥${formatMoney(a.balance)}<span class="asset-balance-pct">${(total > 0 ? a.balance / total * 100 : 0).toFixed(1)}%</span></div>
     </div>
   `).join('');
 
   container.querySelectorAll('.asset-item').forEach(el => {
     el.addEventListener('click', () => {
       haptic();
-      if (!assetsVisible) { toggleAssets(); return; }
       openAssetModal(el.dataset.id);
     });
   });
@@ -156,19 +154,6 @@ function handleAssetNumpad(key) {
   updateAssetDisplay();
 }
 
-/* ===== Toggle Visibility ===== */
-function toggleAssets() {
-  haptic();
-  assetsVisible = !assetsVisible;
-  renderAssets();
-}
-
-/* ===== Reset Visibility ===== */
-export function resetAssetsVisibility() {
-  assetsVisible = false;
-  renderAssets();
-}
-
 /* ===== Export Data ===== */
 function exportData() {
   haptic();
@@ -194,13 +179,7 @@ function exportData() {
 /* ===== Init ===== */
 export function initAssets() {
   renderAssets();
-  document.querySelector('#page-assets .summary-card').addEventListener('click', toggleAssets);
   document.getElementById('export-row').addEventListener('click', exportData);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && document.getElementById('page-assets').classList.contains('active')) {
-      resetAssetsVisibility();
-    }
-  });
 
   document.getElementById('asset-close').addEventListener('click', closeAssetModal);
   document.querySelector('#asset-modal .modal-overlay').addEventListener('click', closeAssetModal);

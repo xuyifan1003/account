@@ -1,5 +1,4 @@
 import { renderReport } from './report.js';
-import { resetAssetsVisibility } from './assets.js';
 import { showQuotes } from './quotes.js';
 import { haptic } from './utils.js';
 
@@ -17,7 +16,6 @@ export function switchTab(tabName) {
   );
 
   if (tabName === 'report') renderReport();
-  if (tabName === 'assets') resetAssetsVisibility();
   if (tabName === 'quote') showQuotes();
 }
 
