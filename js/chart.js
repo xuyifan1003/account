@@ -20,6 +20,7 @@ export function renderAssetChart() {
   const padH = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   const w = container.clientWidth - padH;
   const h = 150;
+  if (w <= 0) return;   // 页面不可见时容器宽度为 0，跳过绘制，等可见后重绘
 
   canvas.width = w * dpr;
   canvas.height = h * dpr;
