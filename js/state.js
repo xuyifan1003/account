@@ -4,15 +4,17 @@ import { getToday } from './utils.js';
 /* ===== Categories & Default Assets ===== */
 export const CATEGORIES = [
   { id:'food', name:'餐饮', icon:'🍜', type:'expense' },
-  { id:'daily', name:'日用', icon:'🧴', type:'expense' },
   { id:'transport', name:'交通', icon:'🚗', type:'expense' },
+  { id:'daily', name:'日用', icon:'🧴', type:'expense' },
   { id:'clothing', name:'服饰', icon:'👗', type:'expense' },
   { id:'entertainment', name:'娱乐', icon:'🎮', type:'expense' },
-
   { id:'medical', name:'医疗', icon:'💊', type:'expense' },
   { id:'housing', name:'住房', icon:'🏡', type:'expense' },
-  { id:'study', name:'学习', icon:'📝', type:'expense' },
   { id:'social', name:'人情', icon:'🤝', type:'expense' },
+  { id:'home', name:'家居', icon:'🛋️', type:'expense' },
+  { id:'comm', name:'通讯', icon:'📱', type:'expense' },
+  { id:'study', name:'学习', icon:'📝', type:'expense' },
+  { id:'misc', name:'杂项', icon:'📦', type:'expense' },
 ];
 
 const DEFAULT_ASSETS = [

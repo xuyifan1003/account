@@ -92,7 +92,10 @@
 .cat-icon-wrap.medical, .record-icon-wrap.medical, .report-cat-icon.medical { background: linear-gradient(135deg, #FFE4E6, #FECDD3); }
 .cat-icon-wrap.housing, .record-icon-wrap.housing, .report-cat-icon.housing { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
 .cat-icon-wrap.study, .record-icon-wrap.study, .report-cat-icon.study { background: linear-gradient(135deg, #E0E7FF, #C7D2FE); }
-.cat-icon-wrap.social, .record-icon-wrap.social, .report-cat-icon.social { background: linear-gradient(135deg, #FFEDD5, #FED7AA); }
+.cat-icon-wrap.social, .record-icon-wrap.social, .report-cat-icon.social { background: linear-gradient(135deg, #FFE0B8, #FFC078); }
+.cat-icon-wrap.home, .record-icon-wrap.home, .report-cat-icon.home { background: linear-gradient(135deg, #EFD9BF, #D9B78C); }
+.cat-icon-wrap.comm, .record-icon-wrap.comm, .report-cat-icon.comm { background: linear-gradient(135deg, #CFFAFE, #A5F3FC); }
+.cat-icon-wrap.misc, .record-icon-wrap.misc, .report-cat-icon.misc { background: linear-gradient(135deg, #E7E5E4, #D6D3D1); }
 
 .record-info { flex: 1; min-width: 0; }
 .record-cat { font-weight: 600; font-size: 13px; color: var(--text); }

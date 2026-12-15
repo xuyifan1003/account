@@ -296,7 +296,10 @@
 .cat-bar.medical { background: #FDA4AF; }
 .cat-bar.housing { background: #FCD34D; }
 .cat-bar.study { background: #A5B4FC; }
-.cat-bar.social { background: #FDBA74; }
+.cat-bar.social { background: #FB923C; }
+.cat-bar.home { background: #C9A26B; }
+.cat-bar.comm { background: #67E8F9; }
+.cat-bar.misc { background: #94A3B8; }
 
 /* ===== Trend Chart ===== */
 #report-trend {

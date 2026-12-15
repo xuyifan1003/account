@@ -40,7 +40,7 @@ DOMContentLoaded → initTabs → initBook → initAssets → initReport
 
 ## Key conventions
 - **State**: `{ records: [...], assets: [...], snapshots: [...] }`. localStorage + in-memory
-- **Records** prepended (`unshift`). All 9 categories are `type: 'expense'` — no income
+- **Records** prepended (`unshift`). All 12 categories are `type: 'expense'` — no income. Category order = display order: 餐饮 food / 交通 transport / 日用 daily / 服饰 clothing / 娱乐 entertainment / 医疗 medical / 住房 housing / 人情 social / 家居 home / 通讯 comm / 学习 study / 杂项 misc (grid 4×3, rows unchanged). Unknown-category fallback lands on 杂项. Historical 通讯/数码 were merged into 日用 by the legacy migration (kept idempotent); new 通讯 records use `comm`
 - **IDs**: `Date.now().toString(36) + Math.random().toString(36).slice(2, 5)`
 - **Amounts**: raw numbers, display with `.toFixed(2)`. Numpad: ≤10 integer digits, ≤2 decimals
 - **Assets**: sorted by balance desc at render time (`assets.js:15`)
