@@ -74,7 +74,24 @@ async function init() {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       window.location.reload();
     });
+    // 新版本提示：SW 后台更新过内容 → 底部提示条，点击刷新
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.data && e.data.type === 'update-available' && e.data.has !== false) showUpdateBar();
+    });
+    navigator.serviceWorker.ready.then(reg => {
+      if (reg.active) reg.active.postMessage({ type: 'check-update' });
+    }).catch(() => {});
   }
+}
+
+/* ===== New Version Bar ===== */
+function showUpdateBar() {
+  if (document.getElementById('update-bar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'update-bar';
+  bar.textContent = '新版本点击刷新';
+  bar.addEventListener('click', () => window.location.reload());
+  document.body.appendChild(bar);
 }
 
 document.addEventListener('DOMContentLoaded', init);

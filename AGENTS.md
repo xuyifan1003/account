@@ -61,8 +61,9 @@ DOMContentLoaded → initTabs → initBook → initAssets → initReport
 
 ## SW cache (stale-while-revalidate, 无需 bump)
 - 缓存名固定 `money-book`（`sw.js:1`），**不要带版本号、每次部署不用 bump**
-- **App shell（静态资源）走 stale-while-revalidate**：命中缓存立即返回（秒开），后台静默拉新缓存供下次打开使用 → 部署后改动在**下一次启动**生效，本地验证请强制刷新
-- Supabase API 请求保持 network-first（数据实时性由应用自身的两阶段渲染 + localStorage 缓存兜底）
+- **App shell（静态资源）走 stale-while-revalidate**：命中缓存立即返回（秒开），后台用 `fetch(r, {cache:'no-store'})` 绕过浏览器 HTTP 缓存拉真文件并写回缓存 → 部署后改动在**下一次启动**生效；所有后台拉新（含 install 预缓存）都必须带 no-store，否则会拿到 HTTP 缓存的旧文件
+- **更新提示**：SW 对比新旧缓存内容，有变化置 `updateAvailable` 并向页面广播 `update-available`；页面启动后向 SW 发 `check-update` 询问（报告即复位）；有更新时底部弹 `#update-bar`「新版本点击刷新」→ 点击 reload
+- Supabase API 请求保持 network-first（fetch 也带 no-store），数据实时性由应用自身的两阶段渲染 + localStorage 缓存兜底
 - PRECACHE list in `sw.js` must match actual files
 - `clients.claim()` on activate → new SW takes over immediately
 - `icon.png` 512x512 已压缩（~160KB），不要再放大图
