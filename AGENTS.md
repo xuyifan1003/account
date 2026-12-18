@@ -34,13 +34,13 @@ DOMContentLoaded → initTabs → initBook → initAssets → initReport
 - **Write**: `saveState()` → `api('POST', ...)` upsert with `on_conflict=id`
 - **Write**: adds go through `markRecordUpdated(id)` (pending queue + targeted upsert, synced even after early exit); asset balance updates go through `saveSnapshot()` + `markAssetsDirty()` (assetSync flag in pending queue — assets & snapshots re-POSTed, local values win on next init until synced)
 - **Delete**: MUST go through `deleteRecordLocally(id)` (state.js) — optimistic local removal + pending queue (`money-book-pending-ops` in localStorage) + background `api('DELETE', 'records', null, 'id=eq.xxx')`. Offline deletes/edits/ADDS/asset-updates are queued and retried by `syncPendingOps()` (on init success, `online` event, `visibilitychange`, 2s self-retry while queue non-empty). `initState()` filters server records by pending deletes (防复活), prefers local versions for pending updates, auto-queues local-only records (未上传的历史新增), and when assetSync is set uses local assets & merged snapshots instead of server values
-- **Edit**: click a record → same amount modal in edit mode (prefill amount, date row with `<input type="date">` capped at today, delete button). New records have no note input; legacy notes still display
+- **Edit**: click a record → same amount modal in edit mode (prefill amount, date row with `<input type="date">` capped at today, delete button; note row hidden — existing note preserved). Add mode shows optional note input (`#input-note`, maxlength 20); saved to `note`, displayed under category name in records list only when non-empty
 - **Export**: 资产页底部"导出数据备份" → JSON download (records + assets + snapshots)
 - **RLS**: permissive — `ALL` with `ANON` key
 
 ## Key conventions
 - **State**: `{ records: [...], assets: [...], snapshots: [...] }`. localStorage + in-memory
-- **Records** prepended (`unshift`). All 12 categories are `type: 'expense'` — no income. Category order = display order: 餐饮 food / 交通 transport / 日用 daily / 服饰 clothing / 娱乐 entertainment / 医疗 medical / 住房 housing / 人情 social / 家居 home / 通讯 comm / 学习 study / 杂项 misc (grid 4×3, rows unchanged). Unknown-category fallback lands on 杂项. Historical 通讯/数码 were merged into 日用 by the legacy migration (kept idempotent); new 通讯 records use `comm`
+- **Records** prepended (`unshift`). All 12 categories are `type: 'expense'` — no income. Category order = display order: 餐饮 food / 日用 daily / 交通 transport / 服饰 clothing / 娱乐 entertainment / 医疗 medical / 住房 housing / 人情 social / 家居 home / 通讯 comm / 学习 study / 杂项 misc (grid 4×3, rows unchanged). Unknown-category fallback lands on 杂项. Historical 通讯/数码 were merged into 日用 by the legacy migration (kept idempotent); new 通讯 records use `comm`
 - **IDs**: `Date.now().toString(36) + Math.random().toString(36).slice(2, 5)`
 - **Amounts**: raw numbers, display with `.toFixed(2)`. Numpad: ≤10 integer digits, ≤2 decimals
 - **Assets**: sorted by balance desc at render time (`assets.js:15`)

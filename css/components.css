@@ -283,6 +283,23 @@
 .sheet-delete-btn::after { content: ''; position: absolute; inset: -4px; }
 .sheet-delete-btn:active { opacity: 0.55; }
 
+/* ===== Note Input (add mode only) ===== */
+#note-row { margin-bottom: 12px; }
+#input-note {
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 10px 12px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+  background: var(--bg);
+}
+#input-note:focus {
+  border-color: var(--primary);
+  background: var(--card);
+}
+
 /* ===== Amount Display (in modal) ===== */
 .amount-display {
   text-align: center;

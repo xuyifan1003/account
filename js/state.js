@@ -4,8 +4,8 @@ import { getToday } from './utils.js';
 /* ===== Categories & Default Assets ===== */
 export const CATEGORIES = [
   { id:'food', name:'餐饮', icon:'🍜', type:'expense' },
-  { id:'transport', name:'交通', icon:'🚗', type:'expense' },
   { id:'daily', name:'日用', icon:'🧴', type:'expense' },
+  { id:'transport', name:'交通', icon:'🚗', type:'expense' },
   { id:'clothing', name:'服饰', icon:'👗', type:'expense' },
   { id:'entertainment', name:'娱乐', icon:'🎮', type:'expense' },
   { id:'medical', name:'医疗', icon:'💊', type:'expense' },

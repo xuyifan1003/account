@@ -115,14 +115,16 @@ function openAmountModal(catId, recordId = null) {
   const dateRow = document.getElementById('date-row');
   const delBtn = document.getElementById('edit-delete');
   const dateInput = document.getElementById('edit-date-input');
+  const noteRow = document.getElementById('note-row');
   if (record) {
-    // 编辑模式：预填金额、日期，显示删除入口
+    // 编辑模式：预填金额、日期，显示删除入口；不改备注
     const s = String(record.amount);
     modalAmount = s;
     modalHasDecimal = s.includes('.');
     modalDecimalDigits = modalHasDecimal ? s.split('.')[1].length : 0;
     dateRow.classList.remove('hidden');
     delBtn.classList.remove('hidden');
+    noteRow.classList.add('hidden');
     dateInput.value = record.date;
     dateInput.max = getToday();
     document.getElementById('edit-date-value').textContent = record.date;
@@ -132,6 +134,8 @@ function openAmountModal(catId, recordId = null) {
     modalDecimalDigits = 0;
     dateRow.classList.add('hidden');
     delBtn.classList.add('hidden');
+    noteRow.classList.remove('hidden');
+    document.getElementById('input-note').value = '';
   }
   updateAmountDisplay();
 
@@ -212,7 +216,7 @@ function handleNumpad(key) {
       id,
       category: selectedCategory,
       amount: val,
-      note: '',
+      note: document.getElementById('input-note').value.trim(),
       date: getToday(),
       time: getNow(),
       type: cat.type,
