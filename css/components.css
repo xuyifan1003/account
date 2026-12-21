@@ -428,6 +428,22 @@
   pointer-events: none;
   z-index: 5;
 }
+/* 资产图表浮层的两行排版（沿用 glass-tip 外观，仅调整内部层级） */
+.glass-tip.stack {
+  text-align: center;
+  padding: 5px 12px;
+}
+.glass-tip .gt-date {
+  font-size: 11px;
+  color: #6b7280;
+  line-height: 1.35;
+}
+.glass-tip .gt-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2329;
+  line-height: 1.35;
+}
 
 /* ===== New Version Bar（复用 .glass-tip 视觉） ===== */
 #update-bar {

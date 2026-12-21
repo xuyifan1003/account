@@ -215,7 +215,16 @@ function ensureTapHandler(canvas) {
 /* ===== 点按浮层：复用 .glass-tip 玻璃样式（基准 = 行情页 ECharts tooltip），DOM 定位在容器内 ===== */
 function showGlassTip(canvas, tip, pt) {
   if (!tip) return;
-  tip.textContent = `${shortDate(pt.date)}  ${fmtAmount(pt.value)}`;
+  // 两行排版：上行日期（浅灰小字），下行金额（加粗），避免日期+数字挤成一行
+  tip.innerHTML = '';
+  const d = document.createElement('div');
+  d.className = 'gt-date';
+  d.textContent = shortDate(pt.date);
+  const v = document.createElement('div');
+  v.className = 'gt-val';
+  v.textContent = fmtAmount(pt.value);
+  tip.append(d, v);
+  tip.classList.add('stack');
   tip.classList.remove('hidden');
   const container = document.getElementById('asset-chart-container');
   const cr = canvas.getBoundingClientRect();
