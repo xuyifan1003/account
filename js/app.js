@@ -84,11 +84,12 @@ async function init() {
   }
 }
 
-/* ===== New Version Bar ===== */
+/* ===== New Version Bar（样式复用 .glass-tip，与图表浮层同一套视觉） ===== */
 function showUpdateBar() {
   if (document.getElementById('update-bar')) return;
   const bar = document.createElement('div');
   bar.id = 'update-bar';
+  bar.className = 'glass-tip';
   bar.textContent = '新版本点击刷新';
   bar.addEventListener('click', () => window.location.reload());
   document.body.appendChild(bar);

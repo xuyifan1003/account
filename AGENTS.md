@@ -62,7 +62,9 @@ DOMContentLoaded → initTabs → initBook → initAssets → initReport
 ## SW cache (stale-while-revalidate, 无需 bump)
 - 缓存名固定 `money-book`（`sw.js:1`），**不要带版本号、每次部署不用 bump**
 - **App shell（静态资源）走 stale-while-revalidate**：命中缓存立即返回（秒开），后台用 `fetch(r, {cache:'no-store'})` 绕过浏览器 HTTP 缓存拉真文件并写回缓存 → 部署后改动在**下一次启动**生效；所有后台拉新（含 install 预缓存）都必须带 no-store，否则会拿到 HTTP 缓存的旧文件
-- **更新提示**：SW 对比新旧缓存内容，有变化置 `updateAvailable` 并向页面广播 `update-available`；页面启动后向 SW 发 `check-update` 询问（报告即复位）；有更新时底部弹 `#update-bar`「新版本点击刷新」→ 点击 reload
+- **拦截范围**：SW 只接管页面导航（规范到 `index.html` 缓存键）与 `URLS` 清单内的静态资源；行情接口（eastmoney 等）等非清单 GET **直接放行不拦截**（否则实时数据被 SWR 缓存 + 触发误报更新）
+- **更新提示**：SW 按字节对比新旧缓存内容（仅清单内资源），变化且 put 成功后置 `updateAvailable` 并广播 `update-available`；页面启动后发 `check-update` 询问（报告即复位）；有更新时底部弹 `#update-bar`「新版本点击刷新」→ 点击 reload；`activate` 时顺手清理缓存里非清单且非 supabase 的历史条目
+- **统一浮层风格 `.glass-tip`**：基准 = 行情页 ECharts tooltip（`quote.js` 的 tooltip 配置：rgba(255,255,255,.5) + blur(10px) + 浅边框 + 8px 圆角 + 深色 12px 字）。资产图表浮层（`#asset-chart-tip`）与更新提示条（`#update-bar`）都复用该类；**以后任何新浮层/提示都必须复用 `.glass-tip`，不许另起一套**
 - Supabase API 请求保持 network-first（fetch 也带 no-store），数据实时性由应用自身的两阶段渲染 + localStorage 缓存兜底
 - PRECACHE list in `sw.js` must match actual files
 - `clients.claim()` on activate → new SW takes over immediately

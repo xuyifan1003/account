@@ -151,8 +151,12 @@ export function renderAssetChart() {
     date: d.date,
   }));
 
+  const tip = document.getElementById('asset-chart-tip');
   if (selectedIdx >= 0 && selectedIdx < n) {
-    drawHighlight(ctx, hitPoints[selectedIdx], pad, w);
+    drawHighlight(ctx, hitPoints[selectedIdx]);
+    showGlassTip(canvas, tip, hitPoints[selectedIdx]);
+  } else if (tip) {
+    tip.classList.add('hidden');
   }
 
   ensureTapHandler(canvas);
@@ -208,35 +212,32 @@ function ensureTapHandler(canvas) {
   });
 }
 
-function drawHighlight(ctx, pt, pad, w) {
-  const prime = '#4A4A4A';
-  // 高亮圆点
+/* ===== 点按浮层：复用 .glass-tip 玻璃样式（基准 = 行情页 ECharts tooltip），DOM 定位在容器内 ===== */
+function showGlassTip(canvas, tip, pt) {
+  if (!tip) return;
+  tip.textContent = `${shortDate(pt.date)}  ${fmtAmount(pt.value)}`;
+  tip.classList.remove('hidden');
+  const container = document.getElementById('asset-chart-container');
+  const cr = canvas.getBoundingClientRect();
+  const tr = container.getBoundingClientRect();
+  const ox = cr.left - tr.left, oy = cr.top - tr.top;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  const left = Math.max(6, Math.min(ox + pt.x - tw / 2, ox + cr.width - tw - 6));
+  let top = oy + pt.y - th - 10;
+  if (top < 4) top = oy + pt.y + 12;   // 靠顶时改到点下方
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+
+function drawHighlight(ctx, pt) {
+  // 高亮圆点（数值浮层改用 DOM .glass-tip，不再在 canvas 上画深色胶囊）
   ctx.beginPath();
   ctx.arc(pt.x, pt.y, 6.5, 0, Math.PI * 2);
   ctx.fillStyle = '#fff';
   ctx.fill();
-  ctx.strokeStyle = prime;
+  ctx.strokeStyle = '#4A4A4A';
   ctx.lineWidth = 2.5;
   ctx.stroke();
-
-  // 日期 + 金额标签（0.1万 = 精确到千）
-  const label = `${shortDate(pt.date)}  ${fmtAmount(pt.value)}`;
-  ctx.font = 'bold 11px -apple-system, sans-serif';
-  const tw = ctx.measureText(label).width;
-  const pillW = tw + 14;
-  const pillH = 20;
-  let px = Math.max(pad.left, Math.min(pt.x - pillW / 2, w - pad.right - pillW));
-  let py = pt.y - pillH - 10;
-  if (py < 4) py = pt.y + 12;   // 靠顶时改到点下方
-
-  ctx.beginPath();
-  roundRect(ctx, px, py, pillW, pillH, 6);
-  ctx.fillStyle = prime;
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(label, px + pillW / 2, py + pillH / 2 + 0.5);
 }
 
 function fmtAmount(v) {
