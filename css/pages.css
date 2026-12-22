@@ -525,6 +525,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 10px;
+  font-weight: 600;
   color: var(--text-tertiary);
   pointer-events: none;
 }

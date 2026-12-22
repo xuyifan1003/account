@@ -62,7 +62,6 @@ export function createQuote(cfg) {
   let win = null;            // { vs, ve } 可见窗口下标
   let lastN = 0;
   let touch = null;          // 手势状态
-  let thumbDragging = false;
   let tooltipOn = true;
   let lastFetch = 0;
   let activePreset = DEFAULT_SPAN;
@@ -376,26 +375,27 @@ export function createQuote(cfg) {
   function bindSlider() {
     const slider = $role('slider');
     if (!slider) return;
-    const dragTo = e => {
-      if (!klines || !win) return;
-      activePreset = -1;
-      const rect = slider.getBoundingClientRect();
-      const frac = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-      const span = win.ve - win.vs;
-      const center = frac * (lastN - 1);
-      const vs = clamp(Math.round(center - span / 2), 0, lastN - 1 - span);
-      setWindow(vs, vs + span);
-    };
+    let drag = null;   // { id, x0, vs0, span0 } — 相对滑动：拖多少像素平移多少天
     slider.addEventListener('pointerdown', e => {
+      if (!klines || !win) return;
       e.preventDefault();
-      thumbDragging = true;
+      drag = { id: e.pointerId, x0: e.clientX, vs0: win.vs, span0: win.ve - win.vs };
       try { slider.setPointerCapture(e.pointerId); } catch (err) {}
       haptic();
-      setTooltipEnabled(false);   // 按下即隐藏，松手不恢复
-      dragTo(e);
+      setTooltipEnabled(false);   // 点击滑动条任一位置：仅收起浮层，不换日期
     });
-    slider.addEventListener('pointermove', e => { if (thumbDragging) dragTo(e); });
-    const end = () => { thumbDragging = false; };
+    slider.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id || !klines || !win) return;
+      const dx = e.clientX - drag.x0;
+      if (Math.abs(dx) < 4) return;   // 微小位移仍视为点击
+      const rect = slider.getBoundingClientRect();
+      const daysPerPx = drag.span0 / Math.max(1, rect.width);
+      // 手指右滑 → 内容右移 → 窗口前移（看更早的日期）
+      const vs = clamp(Math.round(drag.vs0 - dx * daysPerPx), 0, lastN - 1 - drag.span0);
+      activePreset = -1;
+      setWindow(vs, vs + drag.span0);
+    });
+    const end = e => { if (drag && e.pointerId === drag.id) drag = null; };
     slider.addEventListener('pointerup', end);
     slider.addEventListener('pointercancel', end);
   }
