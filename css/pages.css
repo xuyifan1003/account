@@ -469,13 +469,16 @@
   color: var(--text-tertiary);
   line-height: 1.3;
 }
-.quote-recent .qr-pct { font-weight: 600; }
 .quote-recent .qr-val {
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+.quote-recent .qr-pct {
   margin-top: 2px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text);
-  letter-spacing: -0.2px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -529,7 +532,7 @@
 /* 底部平移手势区：完全隐形，占满卡片下方的剩余空间，左右滑=平移区间 */
 .quote-slider {
   position: relative;
-  height: 40px;
+  height: 26px;
   flex-shrink: 0;
   touch-action: none;
   cursor: grab;

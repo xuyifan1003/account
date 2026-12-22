@@ -66,7 +66,6 @@ export function createQuote(cfg) {
   let tooltipOn = true;
   let lastFetch = 0;
   let activePreset = DEFAULT_SPAN;
-  let tipIndex = -1;         // 当前固定显示的日期下标（-1 = 无）
   let wantAutoTip = false;   // 打开页面后自动标出最新交易日
 
   /* ===== 数据获取与缓存 ===== */
@@ -144,7 +143,6 @@ export function createQuote(cfg) {
     if (chart) return;
     chart = echarts.init($role('chart'));
     bindGestures();
-    bindTap();
     // 窗口尺寸变化（旋转/分屏）时按新高度重新布局
     window.addEventListener('resize', () => { if (isVisible()) renderChart(); });
   }
@@ -155,7 +153,6 @@ export function createQuote(cfg) {
       tooltip: {
         show: tooltipOn,
         trigger: 'axis',
-        triggerOn: 'none',   // 由自定义 tap 驱动（点选固定，不再随手指跟手/出界消失）
         axisPointer: { type: 'line', lineStyle: { color: '#c9cdd4', type: 'dashed' } },
         backgroundColor: 'rgba(255,255,255,.5)',
         borderColor: 'rgba(229,230,235,.4)',
@@ -233,7 +230,10 @@ export function createQuote(cfg) {
     applyWindow();
     updateStats();
     updateThumb();
-    if (wantAutoTip && win) { wantAutoTip = false; showTipAt(win.ve); }
+    if (wantAutoTip && win) {
+      wantAutoTip = false;
+      chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: win.ve });
+    }
   }
 
   /* ===== 窗口状态 ===== */
@@ -253,7 +253,7 @@ export function createQuote(cfg) {
     const span = clamp(ve - vs, MIN_SPAN, n - 1);
     vs = clamp(vs, 0, n - 1 - span);
     win = { vs, ve: vs + span };
-    hideTipNow();
+    if (chart) chart.dispatchAction({ type: 'hideTip' });
     applyWindow();
     updateStats();
     updateThumb();
@@ -325,8 +325,8 @@ export function createQuote(cfg) {
       const color = pct > 0 ? '#e13e3e' : pct < 0 ? '#0a8f4c' : '#6b7280';
       const pctTxt = pct === null ? '—' : (pct > 0 ? '+' : '') + pct.toFixed(2) + '%';
       html += `<div class="qr-item">
-        <div class="qr-top"><span>${D.dates[i].slice(5)}</span><span class="qr-pct" style="color:${color}">${pctTxt}</span></div>
-        <div class="qr-val">${fmt(D.closes[i])}</div>
+        <div class="qr-top"><span>${D.dates[i].slice(5)}</span><span class="qr-val">${fmt(D.closes[i])}</span></div>
+        <div class="qr-pct" style="color:${color}">${pctTxt}</div>
       </div>`;
     }
     el.innerHTML = html;
@@ -366,41 +366,9 @@ export function createQuote(cfg) {
     if (on) {
       chart.setOption({ tooltip: { show: true } });
     } else {
-      tipIndex = -1;
       chart.dispatchAction({ type: 'hideTip' });
       chart.setOption({ tooltip: { show: false } });
     }
-  }
-
-  /* ===== 点选固定浮层：tap 选中最近交易日（左右边缘吸附首/末天），再点同一天收起 ===== */
-  function showTipAt(index) {
-    if (!chart || !klines) return;
-    tipIndex = index;
-    chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: index });
-  }
-  function hideTipNow() {
-    tipIndex = -1;
-    if (chart) chart.dispatchAction({ type: 'hideTip' });
-  }
-
-  function bindTap() {
-    const el = $role('chart');
-    el.addEventListener('click', e => {
-      if (!klines || !win || !chart) return;
-      if (!tooltipOn) setTooltipEnabled(true);
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const W = chart.getWidth();
-      let idx;
-      if (x <= GRID_LEFT + 16) idx = win.vs;             // 左边缘 → 最早一天
-      else if (x >= W - GRID_RIGHT - 16) idx = win.ve;   // 右边缘 → 最新一天
-      else {
-        const frac = clamp((x - GRID_LEFT) / (W - GRID_LEFT - GRID_RIGHT), 0, 1);
-        idx = win.vs + Math.round(frac * (win.ve - win.vs));
-      }
-      if (tipIndex === idx) { hideTipNow(); return; }
-      showTipAt(idx);
-    });
   }
 
   function bindSlider() {
