@@ -143,6 +143,7 @@ export function createQuote(cfg) {
     if (chart) return;
     chart = echarts.init($role('chart'));
     bindGestures();
+    bindFollow();
     // 窗口尺寸变化（旋转/分屏）时按新高度重新布局
     window.addEventListener('resize', () => { if (isVisible()) renderChart(); });
   }
@@ -153,6 +154,7 @@ export function createQuote(cfg) {
       tooltip: {
         show: tooltipOn,
         trigger: 'axis',
+        triggerOn: 'none',   // 自定义跟手（pointer 捕获）：移出图表/屏幕仍吸附首末天
         axisPointer: { type: 'line', lineStyle: { color: '#c9cdd4', type: 'dashed' } },
         backgroundColor: 'rgba(255,255,255,.5)',
         borderColor: 'rgba(229,230,235,.4)',
@@ -427,6 +429,38 @@ export function createQuote(cfg) {
       touch = e.touches.length >= 2 && win ? pinchBaseline(e.touches) : null;
     });
     el.addEventListener('touchcancel', () => { touch = null; });
+  }
+
+  /* ===== 跟手浮层：单指按住拖动实时显示对应交易日（pointer 捕获，移出图表甚至划出屏幕仍持续），
+     超出左右边界时吸附最早/最新一天；双指捏合时让位给缩放手势 ===== */
+  function bindFollow() {
+    const el = $role('chart');
+    let activeId = null;
+    const idxFromX = clientX => {
+      const rect = el.getBoundingClientRect();
+      const W = chart.getWidth();
+      const frac = clamp((clientX - rect.left - GRID_LEFT) / (W - GRID_LEFT - GRID_RIGHT), 0, 1);
+      return win.vs + Math.round(frac * (win.ve - win.vs));
+    };
+    el.addEventListener('pointerdown', e => {
+      if (!klines || !win || !chart) return;
+      if (activeId !== null) {           // 第二根手指落下 → 进入双指捏合，收起浮层
+        activeId = null;
+        chart.dispatchAction({ type: 'hideTip' });
+        return;
+      }
+      activeId = e.pointerId;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      if (!tooltipOn) setTooltipEnabled(true);
+      chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: idxFromX(e.clientX) });
+    });
+    el.addEventListener('pointermove', e => {
+      if (e.pointerId !== activeId || !klines || !win || !chart) return;
+      chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: idxFromX(e.clientX) });
+    });
+    const end = e => { if (e.pointerId === activeId) activeId = null; };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
   }
 
   /* ===== 对外接口 ===== */
