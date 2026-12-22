@@ -390,8 +390,8 @@ export function createQuote(cfg) {
       if (Math.abs(dx) < 4) return;   // 微小位移仍视为点击
       const rect = slider.getBoundingClientRect();
       const daysPerPx = drag.span0 / Math.max(1, rect.width);
-      // 手指右滑 → 内容右移 → 窗口前移（看更早的日期）
-      const vs = clamp(Math.round(drag.vs0 - dx * daysPerPx), 0, lastN - 1 - drag.span0);
+      // 手指左滑 → 窗口前移（看更早的日期），右滑 → 看更近的日期
+      const vs = clamp(Math.round(drag.vs0 + dx * daysPerPx), 0, lastN - 1 - drag.span0);
       activePreset = -1;
       setWindow(vs, vs + drag.span0);
     });
