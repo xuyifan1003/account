@@ -65,7 +65,6 @@ export function createQuote(cfg) {
   let tooltipOn = true;
   let lastFetch = 0;
   let activePreset = DEFAULT_SPAN;
-  let wantAutoTip = false;   // 打开页面后自动标出最新交易日
 
   /* ===== 数据获取与缓存 ===== */
   function loadCache() {
@@ -231,10 +230,6 @@ export function createQuote(cfg) {
     applyWindow();
     updateStats();
     updateThumb();
-    if (wantAutoTip && win) {
-      wantAutoTip = false;
-      chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: win.ve });
-    }
   }
 
   /* ===== 窗口状态 ===== */
@@ -487,10 +482,9 @@ export function createQuote(cfg) {
   }
 
   function show() {
-    wantAutoTip = true;   // 打开默认标出最新交易日（数据未就绪则等首次渲染时补上）
     if (!klines) return;
     requestAnimationFrame(() => {
-      if (chart) chart.resize();   // 先对齐画布再渲染，渲染末尾自动标出最新一天
+      if (chart) chart.resize();   // 先对齐画布再渲染
       renderChart();
     });
     // 长时间停留后切回来，顺手补一次数据
